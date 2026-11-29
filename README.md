@@ -82,7 +82,7 @@ photos, Vitest and Playwright.
 The code is written by Claude Code agents working from written plans, with me
 reviewing and merging. [AGENTS.md](AGENTS.md) holds the rules every session
 follows. Work was tracked in [Beads](https://github.com/steveyegge/beads)
-(`.beads/issues.jsonl`), and [plans/](plans/) holds the MVP plan, its review
+(exported to `.beads/issues.jsonl`), and [plans/](plans/) holds the MVP plan, its review
 and a summary of each piece.
 
 ## Data sources
