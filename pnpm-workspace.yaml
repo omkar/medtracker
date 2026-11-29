@@ -1,0 +1,9 @@
+# pnpm 11 project settings. Native post-install builds require an explicit
+# per-package decision; allow only these vetted packages:
+#   sharp         — Next.js image optimization
+#   esbuild       — drizzle-kit bundling for migrations
+#   unrs-resolver — eslint import resolver native binding
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true

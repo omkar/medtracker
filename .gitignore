@@ -1,0 +1,31 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+
+# Local agent worktrees (never commit)
+worktrees/
+
+# Beads runtime artifacts not covered by .beads/.gitignore
+.beads/hooks.log
+.beads/routes.jsonl
+.beads/formulas/
+
+# Beads / Dolt files (added by bd init)
+.beads/proxieddb/
+
+# Local visual verification captures
+.artifacts/

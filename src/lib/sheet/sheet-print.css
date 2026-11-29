@@ -1,0 +1,226 @@
+/*
+ * Doctor Sheet print stylesheet (docs/PLAN.md §5.4, §7.3).
+ *
+ * Print is a first-class design target: pure black-on-white, hairline cool-gray
+ * rules, NO tinted table fills, clean sans-serif. Zero warm tones anywhere
+ * (§7.3 hard constraint). The scaling promise (§5.4) is enforced structurally:
+ * the product lists (sections 1–2) avoid internal page breaks and stay together
+ * on page 1. The ingredient sections (3 by product, 4 combined across products)
+ * follow on page 1 when they fit and flow to page 2 when they don't, never
+ * splitting one product's ingredients or leaving a heading at a page's foot.
+ */
+
+@page {
+  size: letter;
+  margin: 0.6in 0.55in;
+}
+
+.sheet {
+  --sheet-ink: #111827;        /* near-black text */
+  --sheet-muted: #4b5563;      /* cool gray secondary */
+  --sheet-rule: #e5e7eb;       /* hairline cool-gray */
+  --sheet-accent: #2563eb;     /* single cool-blue accent */
+  color: var(--sheet-ink);
+  background: #ffffff;         /* pure white — never cream/paper */
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet__header {
+  border-bottom: 1.5px solid var(--sheet-ink);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.sheet__title {
+  font-size: 15pt;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sheet__meta {
+  color: var(--sheet-muted);
+  font-size: 9pt;
+  margin: 2px 0 0;
+}
+
+/* Keep each section intact where it fits. */
+.sheet__section {
+  margin-bottom: 12px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.sheet__heading {
+  break-after: avoid;
+  page-break-after: avoid;
+  font-size: 11pt;
+  font-weight: 700;
+  border-bottom: 1px solid var(--sheet-rule);
+  padding-bottom: 3px;
+  margin: 0 0 6px;
+}
+
+.sheet__table {
+  width: 100%;
+  border-collapse: collapse;
+  /* Fixed widths: sections 1 and 2 align, whatever their contents. */
+  table-layout: fixed;
+}
+
+.sheet__col-name {
+  width: 42%;
+}
+
+.sheet__col-substance {
+  width: 24%;
+}
+
+.sheet__col-total {
+  width: 22%;
+}
+
+.sheet__table td {
+  overflow-wrap: break-word;
+}
+
+.sheet__footer {
+  margin-top: 18px;
+  padding-top: 8px;
+  border-top: 0.75px solid var(--sheet-rule);
+  color: var(--sheet-muted);
+  font-size: 9pt;
+  break-inside: avoid;
+}
+
+/* The reviewed-by line fits one line on paper and on a phone. */
+.sheet__footer .sheet__write-in {
+  width: min(14em, 38%);
+}
+
+.sheet__footer .sheet__write-in--short {
+  width: min(7em, 22%);
+}
+
+.sheet__table th {
+  text-align: left;
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: var(--sheet-muted);
+  padding: 0 6px 3px 0;
+  border-bottom: 0.75px solid var(--sheet-rule);
+}
+
+.sheet__write-in {
+  display: inline-block;
+  width: 14em;
+  border-bottom: 0.75px solid var(--sheet-muted);
+  vertical-align: -2px;
+}
+
+.sheet__table td {
+  padding: 3px 6px 3px 0;
+  vertical-align: top;
+  border-bottom: 0.75px solid var(--sheet-rule);
+  background: transparent; /* no tinted fills, ever */
+}
+
+.sheet__product-name,
+.sheet__substance {
+  font-weight: 600;
+}
+
+.sheet__regimen,
+.sheet__sources {
+  color: var(--sheet-muted);
+}
+
+.sheet__total {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Uncertainty / above-UL markers lean neutral gray-blue, never alarm color. */
+.sheet__ul-note {
+  color: var(--sheet-accent);
+  font-size: 8.5pt;
+  margin-top: 2px;
+}
+
+.sheet__empty {
+  color: var(--sheet-muted);
+  font-style: normal;
+  margin: 2px 0;
+}
+
+/* Ingredients by product (section 3) follows on page 1 when it fits and flows on
+   to the next page product by product; section 4 follows it. */
+.sheet__fine-print {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+.sheet__detail {
+  margin-bottom: 8px;
+  break-inside: avoid;
+}
+
+.sheet__detail-name {
+  break-after: avoid;
+  font-size: 9.5pt;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.sheet__serving-note {
+  font-weight: 400;
+  color: #475569;
+}
+
+.sheet__ingredients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 9pt;
+}
+
+.sheet__ingredient[data-depth="1"] {
+  padding-left: 14px;
+  color: var(--sheet-muted);
+}
+
+.sheet__source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sheet__source-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--sheet-ink);
+}
+
+.sheet__ingredient[data-section="other"] {
+  color: var(--sheet-muted);
+}
+
+/* Large-type accessibility variant (§7.3 large-type mode from day 1). */
+.sheet--large-print {
+  font-size: 13pt;
+  line-height: 1.5;
+}
+
+.sheet--large-print .sheet__title {
+  font-size: 19pt;
+}
+
+.sheet--large-print .sheet__heading {
+  font-size: 14pt;
+}
+
+.sheet--large-print .sheet__ingredients {
+  font-size: 11.5pt;
+}

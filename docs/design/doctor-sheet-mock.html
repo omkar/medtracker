@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-type-scale="default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>medtracker — Doctor Sheet (design mock)</title>
+    <!--
+      Static design mock for the Doctor Sheet, docs/PLAN.md §7.3 palette only.
+      All data is SYNTHETIC — no PHI (§8). Clinician-verification language is
+      neutral: this is a tracker/export, never a diagnosis. Colors are inlined
+      from the pinned cool palette so the warm-hex gate can scan this file.
+      Open in a browser and use Print / "Save as PDF" to preview the print
+      target (pure black-on-white, no tinted fills).
+    -->
+    <style>
+      :root {
+        --white: #ffffff;
+        --n50: #f8fafc;
+        --n200: #e5e7eb;
+        --n300: #cbd5e1;
+        --n400: #94a3b8;
+        --n500: #64748b;
+        --n700: #334155;
+        --n900: #111827;
+        --accent: #2563eb;
+        --destructive: #dc2626;
+        --success: #059669;
+        --uncertain: #64748b;
+        --type-scale: 1;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+      }
+      :root[data-type-scale="large"] {
+        --type-scale: 1.25;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--n50);
+        color: var(--n900);
+        font-size: calc(15px * var(--type-scale));
+        line-height: 1.45;
+      }
+      .sheet {
+        max-width: 820px;
+        margin: 24px auto;
+        background: var(--white);
+        border: 1px solid var(--n200);
+        border-radius: 6px;
+        padding: 32px 36px;
+      }
+      header.doc {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid var(--n900);
+        padding-bottom: 12px;
+      }
+      header.doc h1 {
+        font-size: calc(1.4rem * var(--type-scale));
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      header.doc .meta {
+        color: var(--n500);
+        font-size: calc(0.85rem * var(--type-scale));
+        text-align: right;
+      }
+      .disclaimer {
+        margin: 14px 0 8px;
+        color: var(--n500);
+        font-size: calc(0.82rem * var(--type-scale));
+      }
+      section.block {
+        margin-top: 26px;
+      }
+      h2.section {
+        font-size: calc(0.78rem * var(--type-scale));
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--n500);
+        margin: 0 0 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--n200);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        text-align: left;
+        font-size: calc(0.72rem * var(--type-scale));
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--n400);
+        font-weight: 600;
+        padding: 6px 10px 6px 0;
+        border-bottom: 1px solid var(--n200);
+      }
+      td {
+        padding: 9px 10px 9px 0;
+        border-bottom: 1px solid var(--n200);
+        vertical-align: top;
+      }
+      td.product {
+        font-weight: 600;
+      }
+      td .ingredient {
+        display: block;
+        color: var(--n500);
+        font-size: calc(0.82rem * var(--type-scale));
+        font-weight: 400;
+      }
+      .badge {
+        display: inline-block;
+        border: 1px solid var(--n300);
+        border-radius: 2px;
+        padding: 1px 6px;
+        font-size: calc(0.72rem * var(--type-scale));
+        font-weight: 600;
+        color: var(--n500);
+        white-space: nowrap;
+      }
+      .badge.review {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .badge.uncertain {
+        border-color: var(--uncertain);
+        color: var(--uncertain);
+      }
+      .badge.high {
+        border-color: var(--destructive);
+        color: var(--destructive);
+      }
+      footer.doc {
+        margin-top: 28px;
+        padding-top: 10px;
+        border-top: 1px solid var(--n200);
+        color: var(--n400);
+        font-size: calc(0.76rem * var(--type-scale));
+        display: flex;
+        justify-content: space-between;
+      }
+      .controls {
+        max-width: 820px;
+        margin: 0 auto 4px;
+        color: var(--n500);
+        font-size: 0.8rem;
+      }
+      .controls button {
+        font: inherit;
+        color: var(--accent);
+        background: transparent;
+        border: 1px solid var(--n300);
+        border-radius: 4px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          color: #000000;
+        }
+        .controls {
+          display: none;
+        }
+        .sheet {
+          border: none;
+          border-radius: 0;
+          margin: 0;
+          max-width: none;
+          padding: 0;
+        }
+        th,
+        td,
+        h2.section,
+        .disclaimer,
+        footer.doc {
+          border-color: #000000 !important;
+          color: #000000 !important;
+        }
+        .badge {
+          border-color: #000000 !important;
+          color: #000000 !important;
+        }
+        * {
+          background: transparent !important;
+          box-shadow: none !important;
+        }
+        @page {
+          margin: 14mm 16mm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <button
+        type="button"
+        onclick="document.documentElement.dataset.typeScale =
+          document.documentElement.dataset.typeScale === 'large'
+            ? 'default' : 'large'"
+      >
+        Toggle large-type mode
+      </button>
+      &nbsp;·&nbsp; Use your browser's Print to preview the print target.
+    </div>
+
+    <article class="sheet">
+      <header class="doc">
+        <h1>Medication &amp; Supplement Summary</h1>
+        <div class="meta">
+          Prepared with medtracker<br />
+          Generated 2026-07-07 · 6 products
+        </div>
+      </header>
+
+      <p class="disclaimer">
+        A patient-maintained list for your clinician to review and verify. This
+        is a tracking and export tool, not medical advice. Amounts shown as
+        &ldquo;not declared&rdquo; are inside a proprietary blend and were not
+        inferred.
+      </p>
+
+      <section class="block">
+        <h2 class="section">Section 1 · Prescriptions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 44%">Product</th>
+              <th style="width: 22%">Amount</th>
+              <th style="width: 18%">Regimen</th>
+              <th style="width: 16%">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="product">
+                Tirzepatide
+                <span class="ingredient">GLP-1 / GIP injection</span>
+              </td>
+              <td>5 mg</td>
+              <td>Weekly</td>
+              <td><span class="badge high">Review dose</span></td>
+            </tr>
+            <tr>
+              <td class="product">
+                Metformin ER
+                <span class="ingredient">Blood-sugar medication</span>
+              </td>
+              <td>1,000 mg</td>
+              <td>2× daily</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td class="product">
+                Lisinopril
+                <span class="ingredient">Blood-pressure medication</span>
+              </td>
+              <td>10 mg</td>
+              <td>Daily</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block">
+        <h2 class="section">
+          Section 2 · Over-the-counter &amp; supplements
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 44%">Product</th>
+              <th style="width: 22%">Amount</th>
+              <th style="width: 18%">Regimen</th>
+              <th style="width: 16%">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="product">
+                Ibuprofen
+                <span class="ingredient">Pain / anti-inflammatory (OTC)</span>
+              </td>
+              <td>400 mg</td>
+              <td>As needed</td>
+              <td><span class="badge">Notable</span></td>
+            </tr>
+            <tr>
+              <td class="product">
+                Vitamin D3
+                <span class="ingredient">Cholecalciferol</span>
+              </td>
+              <td>2,000 IU</td>
+              <td>Daily</td>
+              <td>
+                <span class="badge uncertain">Combined 3,000 IU</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="product">
+                Omega-3 Fish Oil
+                <span class="ingredient">EPA / DHA</span>
+              </td>
+              <td>1,000 mg</td>
+              <td>Daily</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td class="product">
+                Daily Multivitamin
+                <span class="ingredient">
+                  23 ingredients · Vitamin D 1,000 IU · Zinc 11 mg ·
+                  proprietary herbal blend (amounts not declared)
+                </span>
+              </td>
+              <td>1 tablet</td>
+              <td>Daily</td>
+              <td><span class="badge review">Verify overlap</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="doc">
+        <span>medtracker · patient-maintained · verify before prescribing</span>
+        <span>Page 1 of 1</span>
+      </footer>
+    </article>
+  </body>
+</html>

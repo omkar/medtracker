@@ -1,0 +1,99 @@
+/*
+ * medtracker design tokens — CSS layer.
+ *
+ * Mirrors src/lib/design/tokens.ts (the canonical source). Authored against
+ * docs/PLAN.md §7.3: pure-white background, cool neutrals, one cool-blue
+ * accent, semantic-only state color. ZERO warm/cream/paper/terracotta/amber.
+ *
+ * Tailwind 4 reads the `@theme` block below to generate utilities
+ * (bg-surface, text-fg, border-hairline, text-accent, ...). Runtime-swappable
+ * roles (large-type scale, print) live in `:root` custom properties.
+ */
+
+@theme {
+  /* Cool neutral ramp — blue-leaning grays; white is pure. */
+  --color-white: #ffffff;
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e5e7eb; /* hairline border baseline */
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #111827; /* near-black text baseline */
+
+  /* Single cool-blue accent. */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-foreground: #ffffff;
+  --color-accent-subtle: #eff6ff;
+
+  /* Semantic state — meaning only. Uncertainty is neutral gray-blue. */
+  --color-success: #059669;
+  --color-destructive: #dc2626;
+  --color-uncertain: #64748b;
+
+  /* Type: clean sans-serif only, no serif display faces. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+
+  /* Small radii, hairline separation, minimal shadow. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-hairline: 0 1px 0 0 var(--color-neutral-200);
+  --shadow-raised: 0 1px 2px 0 rgb(17 24 39 / 0.06);
+}
+
+/*
+ * Semantic role variables + the large-type scale knob. Components read these
+ * roles, never raw palette values, so light/print/large-type stay in sync.
+ */
+:root {
+  --background: var(--color-white);
+  --surface: var(--color-white);
+  --border-hairline: var(--color-neutral-200);
+  --border-strong: var(--color-neutral-300);
+  --fg: var(--color-neutral-900);
+  --fg-muted: var(--color-neutral-500);
+  --fg-subtle: var(--color-neutral-400);
+  --ring: var(--color-accent);
+
+  /* Large-type mode: token-level scale, default 1. */
+  --type-scale: 1;
+  --text-sm: calc(0.875rem * var(--type-scale));
+  --text-base: calc(1rem * var(--type-scale));
+  --text-lg: calc(1.125rem * var(--type-scale));
+  --text-xl: calc(1.375rem * var(--type-scale));
+  --text-2xl: calc(1.75rem * var(--type-scale));
+}
+
+/* Large-type accessibility mode — flip one attribute on <html>. */
+:root[data-type-scale="large"] {
+  --type-scale: 1.25;
+}
+
+/* Print: pure black-on-white, hairline black rules, no tinted fills. */
+@media print {
+  :root {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --fg: #000000;
+    --fg-muted: #000000;
+    --fg-subtle: #000000;
+    --border-hairline: #000000;
+    --border-strong: #000000;
+  }
+
+  /* Never print tinted card/table fills or drop shadows. */
+  * {
+    box-shadow: none !important;
+    background-color: transparent !important;
+  }
+
+  @page {
+    margin: 14mm 16mm;
+  }
+}
