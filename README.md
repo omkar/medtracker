@@ -9,9 +9,7 @@ adherence app: no reminders or check-offs. The product plan is in
 
 ## Walkthrough
 
-<p align="center">
-  <a href="docs/media/walkthrough.mp4"><img src="docs/media/walkthrough.webp" width="900" alt="The list of prescriptions and supplements, metformin ER added by search, a supplement filled in from the NIH label database with a database error corrected and its barcode matched to the bottle, then the summary sheet with niacin flagged over the NIH upper limit"></a>
-</p>
+https://github.com/user-attachments/assets/879a6ddc-6765-4b9e-85e5-02668fd03b42
 
 Adding a prescription, then a supplement filled in from the NIH label database:
 a database error in its biotin amount is corrected, the label scan is opened to
@@ -19,7 +17,6 @@ check, and the barcode matches it to the bottle. The summary sheet then adds up
 niacin from two supplements and flags it over the NIH upper intake level.
 Recorded from the app running locally with made-up sample data; the label scan
 is a public image from the NIH label database.
-[Watch the full-quality video](docs/media/walkthrough.mp4).
 
 ## Safety rules
 
