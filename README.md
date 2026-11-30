@@ -7,6 +7,8 @@ parent's medications: a reconciliation list, not a reminder app.
 
 https://github.com/user-attachments/assets/879a6ddc-6765-4b9e-85e5-02668fd03b42
 
+Video not showing? [Watch it here](https://cdn.jsdelivr.net/gh/omkar/medtracker@7b42af6e40f2f8ad1b3690e88c31e92f25ef0d0e/docs/media/walkthrough.mp4).
+
 ## What it does
 
 - **Add anything in a few taps.** Prescriptions and over-the-counter
