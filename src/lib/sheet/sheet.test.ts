@@ -327,6 +327,26 @@ describe("Doctor Sheet combined across products (section 4)", () => {
     expect(html).not.toContain("sheet__table--combined");
   });
 
+  it("prints vitamin D in both of its label units on the product's own line", () => {
+    const amounts = (model: ReturnType<typeof buildSheetModel>) =>
+      Object.fromEntries(model.section3Detail.flatMap((d) => d.ingredients.map((i) => [`${d.productName}: ${i.name}`, i.amountDisplay])));
+    // One vitamin D product has no combined row, so its own line carries the IU figure.
+    const alone = { ...input, products: [k2d, bamboo], regimens: [regimen("k2d", 2), regimen("bamboo", 1)] };
+    expect(buildSheetModel(alone).section4Combined).toHaveLength(0);
+    expect(amounts(buildSheetModel(alone))).toEqual({
+      "PureHeart K2D: Vitamin D3 (as cholecalciferol)": "50 mcg (2,000 IU)",
+      "Hair Ultra: Bamboo extract": "30 mg",
+    });
+    // A label in IU reads in mcg too; a line not matched to vitamin D is left as printed.
+    const unmatched = supplement("other", "Mystery D", [node("Vitamin D3", null, 25, "mcg")]);
+    const both = { ...input, products: [drops, unmatched], regimens: [regimen("drops", 1), regimen("other", 1)] };
+    expect(amounts(buildSheetModel(both))).toEqual({ "D3 Drops: Vitamin D3": "1,000 IU (25 mcg)", "Mystery D: Vitamin D3": "25 mcg" });
+    // A frozen snapshot prints the same lines.
+    const snap = buildSheetSnapshot({ ...alone, snapshotId: "snap-d" });
+    expect(amounts(modelFromSnapshot(snap))).toEqual(amounts(buildSheetModel(alone)));
+    expect(renderSheetHtml(buildSheetModel(alone))).toContain("50 mcg (2,000 IU)");
+  });
+
   it("freezes the display and parts in the snapshot", () => {
     const snap = buildSheetSnapshot({ ...input, snapshotId: "snap-c" });
     expect(snap.payload.substance_totals.map((t) => [t.substance, t.display, t.sources.length])).toEqual([["vitamin d", "75 mcg (3,000 IU)", 2]]);
