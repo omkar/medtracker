@@ -29,7 +29,7 @@ import { bottleCheckNote } from "@/lib/labels/bottle";
  * registry-sensitive aggregate (section 4 totals, parts and UL notes) is frozen into
  * the payload at generation time by `buildSheetSnapshot`.
  */
-import type { LabelSection, ProductKind, SignificanceTier, AggregationCompleteness } from "../schemas/enums";
+import type { AmountUnit, LabelSection, ProductKind, SignificanceTier, AggregationCompleteness } from "../schemas/enums";
 import type { Amount } from "../schemas/common";
 import type { AmountBasis, IngredientNode } from "../schemas/ingredient";
 import type { Product } from "../schemas/product";
@@ -157,14 +157,37 @@ function regimenSummary(product: Product, regimen: Regimen | null): string {
 }
 
 /**
- * An amount with its equivalent basis and the named form the label restates it
- * as, both scaled alike: "333.5 mcg DFE (200 mcg L-5-MTHF)".
+ * Nutrients a label prints in two units, where one is the other by definition.
+ * Vitamin D: 1 mcg = 40 IU, and prescribers still think of it in IU. Vitamin A
+ * and E are left out on purpose: their IU depends on the form (retinol or
+ * beta-carotene, natural or synthetic), which the amount alone does not say.
+ * A fixed definition, not a registry lookup, so a frozen snapshot prints the
+ * same forever.
+ */
+const SECOND_UNIT: Record<string, ReadonlyArray<{ unit: AmountUnit; also: AmountUnit; factor: number }>> = {
+  "vitamin d": [{ unit: "mcg", also: "IU", factor: 40 }, { unit: "IU", also: "mcg", factor: 1 / 40 }],
+};
+
+/** The same amount in the nutrient's other label unit ("2,000 IU" beside 50 mcg), or null. */
+function inSecondUnit(node: IngredientNode, factor: number): string | null {
+  if (node.amount_basis || !node.matched_registry_substance) return null;
+  const pair = SECOND_UNIT[node.matched_registry_substance]?.find((p) => p.unit === node.amount.unit);
+  return pair ? formatAmount(node.amount.value! * factor * pair.factor, pair.also) : null;
+}
+
+/**
+ * An amount with its equivalent basis and whatever the label restates it as,
+ * scaled alike: the named form, "333.5 mcg DFE (200 mcg L-5-MTHF)", or the
+ * nutrient's second unit, "50 mcg (2,000 IU)".
  */
 function nodeAmount(node: IngredientNode, factor: number): string {
   const main = formatAmount(node.amount.value! * factor, node.amount.unit!, node.amount_basis);
   const form = node.amount_form;
-  if (!form || form.amount.value === null || form.amount.unit === null) return main;
-  return `${main} (${formatAmount(form.amount.value * factor, form.amount.unit)} ${form.name})`;
+  if (form && form.amount.value !== null && form.amount.unit !== null) {
+    return `${main} (${formatAmount(form.amount.value * factor, form.amount.unit)} ${form.name})`;
+  }
+  const also = inSecondUnit(node, factor);
+  return also ? `${main} (${also})` : main;
 }
 
 /**
